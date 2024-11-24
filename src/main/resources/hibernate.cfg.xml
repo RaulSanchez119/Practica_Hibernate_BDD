@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+  <session-factory>
+    <!-- Conexión a la base de datos -->
+    <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/proveedores_productos</property>
+    <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+    <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+    <property name="hibernate.connection.username">root</property>
+    <property name="hibernate.connection.password">root</property>
+
+    <!-- Configuración de Hibernate -->
+    <property name="hibernate.hbm2ddl.auto">update</property>
+    <property name="hibernate.show_sql">true</property>
+    <property name="hibernate.format_sql">true</property>
+
+    <!-- Mapeo de clases -->
+    <mapping class="rivera.sanchez.raul.modelodb.Categoria"/>
+    <mapping class="rivera.sanchez.raul.modelodb.Cliente"/>
+    <mapping class="rivera.sanchez.raul.modelodb.DetalleOrden"/>
+    <mapping class="rivera.sanchez.raul.modelodb.DetalleOrdenId"/>
+    <mapping class="rivera.sanchez.raul.modelodb.Empleado"/>
+    <mapping class="rivera.sanchez.raul.modelodb.Orden"/>
+    <mapping class="rivera.sanchez.raul.modelodb.Producto"/>
+    <mapping class="rivera.sanchez.raul.modelodb.Proveedor"/>
+  </session-factory>
+</hibernate-configuration>
