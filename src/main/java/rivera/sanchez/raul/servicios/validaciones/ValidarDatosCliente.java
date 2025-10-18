@@ -32,10 +32,10 @@ public class ValidarDatosCliente {
     public static boolean validarIdCliente(int idCliente) {
         boolean esValido = true;
 
-        if (idCliente < 0) {
-            System.out.println("El id del cliente no puede ser negativo.");
-            esValido = false;
-        } else if (ValidarDatosCliente.existeCliente(idCliente)) {
+        if(!ValidadorGenerico.validarId(idCliente)) {
+                System.out.println("El id del cliente no puede ser negativo.");
+                esValido = false;
+        } else if (existeCliente(idCliente)) {
             System.out.println("Ya existe un cliente con ese ID. Por favor, elija otro.");
             esValido = false;
         }
@@ -43,14 +43,14 @@ public class ValidarDatosCliente {
         return esValido;
     }
 
-    public static boolean validarIdClienteBajaModificacion(int idCliente) {
+    public static boolean validarIdClienteBajaModificacion(int idCliente, String accion) {
         boolean esValido = true;
 
-        if (idCliente < 0) {
+        if (!ValidadorGenerico.validarId(idCliente)) {
             System.out.println("El id del cliente no puede ser negativo.");
             esValido = false;
-        } else if (!ValidarDatosCliente.existeCliente(idCliente)) {
-            System.out.println("No existe un cliente con ese ID. No se puede proceder con la eliminación.");
+        } else if (!existeCliente(idCliente)) {
+            System.out.printf("No existe un cliente con ese ID. No se puede proceder con la %s.\n", accion);
             esValido = false;
         }
 
@@ -61,18 +61,7 @@ public class ValidarDatosCliente {
         boolean esValido = true;
 
         if (cedulaRuc == null || cedulaRuc.trim().length() != 10) {
-            System.out.println("La cédula o RUC es inválida. Debe tener 10 caracteres.");
-            esValido = false;
-        }
-
-        return esValido;
-    }
-
-    public static boolean validarNombre(String nombre, int maxLength) {
-        boolean esValido = true;
-
-        if (nombre == null || nombre.trim().isEmpty() || nombre.length() > maxLength) {
-            System.out.println("El nombre es inválido o excede los " + maxLength + " caracteres.");
+            System.out.println("La cédula o RUC es inválida. Debe tener 10 caracteres numéricos.");
             esValido = false;
         }
 
@@ -84,39 +73,6 @@ public class ValidarDatosCliente {
 
         if (direccion == null || direccion.trim().isEmpty() || direccion.length() > maxLength) {
             System.out.println("La dirección es inválida o excede los " + maxLength + " caracteres.");
-            esValido = false;
-        }
-
-        return esValido;
-    }
-
-    public static boolean validarFax(String fax) {
-        boolean esValido = true;
-
-        if (fax != null && fax.length() > 12) {
-            System.out.println("El fax no puede exceder los 12 caracteres.");
-            esValido = false;
-        }
-
-        return esValido;
-    }
-
-    public static boolean validarTelefonoMovil(String celular) {
-        boolean esValido = true;
-
-        if (celular != null && celular.length() > 12) {
-            System.out.println("El teléfono móvil no puede exceder los 12 caracteres.");
-            esValido = false;
-        }
-
-        return esValido;
-    }
-
-    public static boolean validarFijo(String fijo) {
-        boolean esValido = true;
-
-        if (fijo != null && fijo.length() > 12) {
-            System.out.println("El teléfono fijo no puede exceder los 12 caracteres.");
             esValido = false;
         }
 

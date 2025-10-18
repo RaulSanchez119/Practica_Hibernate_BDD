@@ -6,11 +6,15 @@ import org.hibernate.Transaction;
 
 public class CRUDService {
 
+    public static Session getSession() {
+        return HibernateUtil.getSessionFactory().openSession();
+    }
+
     public static <T> void guardar(T entidad) {
         Session session = null;
         Transaction transaction = null;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = getSession();
             transaction = session.beginTransaction();
             session.save(entidad);
             transaction.commit();
@@ -27,11 +31,10 @@ public class CRUDService {
         }
     }
 
-    public static <T> void eliminar(Class<T> clase, int id) {
-        Session session = null;
+    public static <T> void eliminar(Class<T> clase, Object id) {
+        Session session = getSession();
         Transaction transaction = null;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
             transaction = session.beginTransaction();
             T entidad = session.get(clase, id);
             if (entidad != null) {
@@ -53,10 +56,11 @@ public class CRUDService {
         }
     }
 
-    public static <T> T obtener(Class<T> clase, int id) {
+
+    public static <T> T obtener(Class<T> clase, Object id) {
         Session session = null;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = getSession();
             return session.get(clase, id);
         } catch (Exception e) {
             e.printStackTrace();
@@ -66,5 +70,29 @@ public class CRUDService {
             }
         }
         return null;
+    }
+
+    public static void actualizar(Object entidad, String mensaje) {
+        Session session = null;
+        Transaction transaction = null;
+
+        try {
+            session = getSession();
+            transaction = session.beginTransaction();
+
+            session.update(entidad);
+
+            transaction.commit();
+            System.out.println(mensaje);
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+        }
     }
 }

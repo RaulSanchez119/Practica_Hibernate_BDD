@@ -6,8 +6,8 @@ public class StaticData {
 
     //Opciones menú principal
     public static final int OPCION_ALTAS = 1;
-    public static final int OPCION_BAJAS = 2;
-    public static final int OPCION_MODIFICACION = 3;
+    public static final int OPCION_MODIFICACION = 2;
+    public static final int OPCION_BAJAS = 3;
 
     //Opciones menú altas
     public static final int ALTAS_EMPLEADOS = 1;

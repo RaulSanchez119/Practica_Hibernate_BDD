@@ -1,9 +1,6 @@
 package rivera.sanchez.raul.view;
 
-import rivera.sanchez.raul.modelodb.Categoria;
-import rivera.sanchez.raul.modelodb.Cliente;
-import rivera.sanchez.raul.modelodb.Empleado;
-import rivera.sanchez.raul.modelodb.Producto;
+import rivera.sanchez.raul.modelodb.*;
 
 public class MenuModificaciones {
 
@@ -50,6 +47,36 @@ public class MenuModificaciones {
         System.out.println("*********************************");
         System.out.println("1. Nombre Categoria");
         System.out.println("2. Guardar y salir");
+        System.out.println("0. Salir sin guardar");
+    }
+
+    public static void mostratMenuModificacionProveedor(Proveedor proveedor) {
+        System.out.println("\nModificar proveedor con ID: " + proveedor.getId());
+        System.out.println("*****************************************************");
+        System.out.println("1. Nombre");
+        System.out.println("2. Contacto");
+        System.out.println("3. Teléfono móvil");
+        System.out.println("4. Teléfono fijo");
+        System.out.println("5. Guardar y salir");
+        System.out.println("0. Salir sin guardar");
+    }
+
+    public static void mostrarMenuModificarOrden(Orden orden) {
+        System.out.println("\nModificar orden con ID: " + orden.getId());
+        System.out.println("*********************************");
+        System.out.println("1. Empleado asociado");
+        System.out.println("2. Cliente asociado");
+        System.out.println("3. Descuento");
+        System.out.println("4. Guardar y salir");
+        System.out.println("0. Salir sin guardar");
+    }
+
+    public static void mostrarMenuModificarDetalleOrden(DetalleOrden detalleOrden) {
+        System.out.println("\nModificar orden con ID: " + detalleOrden.getId());
+        System.out.println("*********************************");
+        System.out.println("1. Producto ID");
+        System.out.println("2. Cantidad");
+        System.out.println("3. Guardar y salir");
         System.out.println("0. Salir sin guardar");
     }
 }

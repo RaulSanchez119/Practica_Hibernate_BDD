@@ -24,17 +24,18 @@ public class ProductoService implements ICrudService<Producto> {
 
     @Override
     public void baja() {
-        System.out.print("Introduce la ID del producto a eliminar: ");
-        int idProducto = Entrada.leerEntero();
-        if (!ValidarDatosProducto.validarIdProductoBajaModificacion(idProducto)) {
-            System.out.println("ID inválida. No se puede proceder con la eliminación.");
-            return;
-        }
-        if (!ValidarDatosProducto.existeProducto(idProducto)) {
-            System.out.println("No existe un producto con esa ID.");
-            return;
-        }
-        CRUDService.eliminar(Producto.class, idProducto);
+        int productoId;
+        boolean idValida;
+
+        do {
+            System.out.print("Introduce la ID del producto a eliminar: ");
+            productoId = Entrada.leerEntero();
+
+            idValida = ValidarDatosProducto.validarIdProductoBajaModificacion(productoId);
+
+        } while (!idValida);
+
+        CRUDService.eliminar(Producto.class, productoId);
     }
 
     @Override
@@ -48,7 +49,7 @@ public class ProductoService implements ICrudService<Producto> {
         Session session = null;
         Producto producto;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = CRUDService.getSession();
             producto = session.get(Producto.class, idProducto);
 
             if (producto == null) {

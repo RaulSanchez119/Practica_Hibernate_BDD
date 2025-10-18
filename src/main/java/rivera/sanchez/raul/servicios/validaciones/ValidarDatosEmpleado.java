@@ -1,34 +1,15 @@
 package rivera.sanchez.raul.servicios.validaciones;
 
-import org.hibernate.Session;
-import org.hibernate.query.Query;
 import rivera.sanchez.raul.modelodb.Empleado;
-import rivera.sanchez.raul.servicios.HibernateUtil;
+import rivera.sanchez.raul.servicios.CRUDService;
 import java.time.LocalDate;
 
 public class ValidarDatosEmpleado {
 
-    public static boolean esOpcionValida(int opcionElegida, int opcionMaxima) {
-        return opcionElegida >= 0 && opcionElegida <= opcionMaxima;
-    }
 
     public static boolean existeEmpleado(int idEmpleado) {
-        Session session = null;
-        try {
-            session = HibernateUtil.getSessionFactory().openSession();
-            String sql = "FROM Empleado WHERE id = :empleadoid";
-            Query query = session.createQuery(sql);
-            query.setParameter("empleadoid", idEmpleado);
-            Empleado empleadoExistente = (Empleado) query.uniqueResult();
-            return empleadoExistente != null;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        } finally {
-            if (session != null) {
-                session.close();
-            }
-        }
+        Empleado empleadoExistente = CRUDService.obtener(Empleado.class, idEmpleado);
+        return empleadoExistente != null;
     }
 
     public static boolean validarIdEmpleado(int idEmpleado) {
@@ -37,7 +18,7 @@ public class ValidarDatosEmpleado {
         if (idEmpleado < 0) {
             System.out.println("El ID del empleado no puede ser negativo.");
             esValido = false;
-        } else if (ValidarDatosEmpleado.existeEmpleado(idEmpleado)) {
+        } else if (existeEmpleado(idEmpleado)) {
             System.out.println("Ya existe un empleado con ese ID. Por favor, elija otro.");
             esValido = false;
         }
@@ -51,19 +32,8 @@ public class ValidarDatosEmpleado {
         if (idEmpleado < 0) {
             System.out.println("El ID del empleado no puede ser negativo.");
             esValido = false;
-        } else if (!ValidarDatosEmpleado.existeEmpleado(idEmpleado)) {
+        } else if (!existeEmpleado(idEmpleado)) {
             System.out.println("No existe un empleado con ese ID. No se puede proceder con la eliminación o modificación.");
-            esValido = false;
-        }
-
-        return esValido;
-    }
-
-    public static boolean validarNombreEmpleado(String nombre, int maxLength) {
-        boolean esValido = true;
-
-        if (nombre == null || nombre.trim().isEmpty() || nombre.length() > maxLength) {
-            System.out.println("El nombre del empleado es inválido o excede los " + maxLength + " caracteres.");
             esValido = false;
         }
 
@@ -95,7 +65,9 @@ public class ValidarDatosEmpleado {
     public static boolean validarReportaA(int idEmpleadoReportaA) {
         boolean esValido = true;
 
-        if (idEmpleadoReportaA <= 0 || !ValidarDatosEmpleado.existeEmpleado(idEmpleadoReportaA)) {
+        if(idEmpleadoReportaA == 0) {
+            esValido = true;
+        } else if (idEmpleadoReportaA < 0 || !ValidarDatosEmpleado.existeEmpleado(idEmpleadoReportaA)) {
             System.out.println("El ID de la persona a quien reporta el empleado es inválido o no existe.");
             esValido = false;
         }
@@ -114,14 +86,4 @@ public class ValidarDatosEmpleado {
         return esValido;
     }
 
-    public static boolean validarTelefonoMovil(String movil) {
-        boolean esValido = true;
-
-        if (movil != null && movil.length() > 12) {
-            System.out.println("El teléfono móvil no puede exceder los 12 caracteres.");
-            esValido = false;
-        }
-
-        return esValido;
-    }
 }

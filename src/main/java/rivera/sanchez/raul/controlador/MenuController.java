@@ -35,8 +35,8 @@ public class MenuController {
         switch (opcion) {
             case 0 -> System.out.println("Programa finalizado");
             case 1 -> gestionarAltas();
-            case 2 -> gestionarBajas();
-            case 3 -> gestionarModificaciones();
+            case 2 -> gestionarModificaciones();
+            case 3 -> gestionarBajas();
             default -> System.out.println("Opción inválida, intenta de nuevo.");
         }
     }

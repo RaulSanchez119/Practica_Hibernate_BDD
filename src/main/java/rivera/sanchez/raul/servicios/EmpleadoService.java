@@ -3,7 +3,10 @@ package rivera.sanchez.raul.servicios;
 import org.hibernate.Session;
 import rivera.sanchez.raul.interfaces.ICrudService;
 import rivera.sanchez.raul.modelodb.Empleado;
+import rivera.sanchez.raul.servicios.validaciones.ValidadorGenerico;
+import rivera.sanchez.raul.servicios.validaciones.ValidarDatosDetalleOrden;
 import rivera.sanchez.raul.servicios.validaciones.ValidarDatosEmpleado;
+import rivera.sanchez.raul.servicios.validaciones.ValidarDatosOrden;
 import rivera.sanchez.raul.view.MenuModificaciones;
 
 import java.time.LocalDate;
@@ -28,21 +31,20 @@ public class EmpleadoService implements ICrudService<Empleado> {
 
     @Override
     public void baja() {
-        System.out.print("Introduce la ID del empleado a eliminar:");
-        int idEmpleado = Entrada.leerEntero();
+        int idEmpleado;
+        boolean idValida = true;
 
-        if (!ValidarDatosEmpleado.validarIdEmpleadoBajaModificacion(idEmpleado)) {
-            System.out.println("ID inválida. No se puede proceder con la eliminación.");
-            return;
-        }
+        do {
+            System.out.print("Introduce la ID del empleado a eliminar: ");
+            idEmpleado = Entrada.leerEntero();
 
-        if (!ValidarDatosEmpleado.existeEmpleado(idEmpleado)) {
-            System.out.println("No existe un empleado con esa ID.");
-            return;
-        }
+            idValida = ValidarDatosEmpleado.validarIdEmpleadoBajaModificacion(idEmpleado);
+
+        } while (!idValida);
 
         CRUDService.eliminar(Empleado.class, idEmpleado);
     }
+
 
     @Override
     public void modificar() {
@@ -57,7 +59,7 @@ public class EmpleadoService implements ICrudService<Empleado> {
         Session session = null;
         Empleado empleado;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = CRUDService.getSession();
             empleado = session.get(Empleado.class, idEmpleado);
 
             if (empleado == null) {
@@ -120,7 +122,7 @@ public class EmpleadoService implements ICrudService<Empleado> {
         do {
             System.out.printf("Introduce el %s del empleado (máximo %d caracteres): ", campo, maxLength);
             nombre = Entrada.leerTexto();
-            esValido = ValidarDatosEmpleado.validarNombreEmpleado(nombre, maxLength);
+            esValido = ValidadorGenerico.validarNombre(nombre, maxLength);
         } while (!esValido);
         return nombre;
     }
@@ -150,23 +152,29 @@ public class EmpleadoService implements ICrudService<Empleado> {
     public static Empleado pedirEmpleadoReportaA() {
         Empleado empleadoReportaA;
         boolean esValido;
+
         do {
-            System.out.print("Introduce la ID del empleado al que reporta: ");
+            System.out.print("Introduce la ID del empleado al que reporta (0 para ninguno): ");
             int idReportaA = Entrada.leerEntero();
 
-            esValido = ValidarDatosEmpleado.validarReportaA(idReportaA);
-
-            if (esValido) {
-                empleadoReportaA = CRUDService.obtener(Empleado.class, idReportaA);
-
-                if (empleadoReportaA == null) {
-                    System.out.println("No se encontró un empleado con esa ID.");
-                }
-            } else {
+            if (idReportaA == 0) {
                 empleadoReportaA = null;
+                esValido = true;
+            } else {
+                esValido = ValidarDatosEmpleado.validarReportaA(idReportaA);
+                if (esValido) {
+                    empleadoReportaA = CRUDService.obtener(Empleado.class, idReportaA);
+
+                    if (empleadoReportaA == null) {
+                        System.out.println("No se encontró un empleado con esa ID.");
+                        esValido = false;
+                    }
+                } else {
+                    empleadoReportaA = null;
+                }
             }
 
-        } while (!esValido || empleadoReportaA == null);
+        } while (!esValido);
 
         return empleadoReportaA;
     }

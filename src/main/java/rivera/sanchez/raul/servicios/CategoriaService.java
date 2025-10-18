@@ -3,6 +3,7 @@ package rivera.sanchez.raul.servicios;
 import org.hibernate.Session;
 import rivera.sanchez.raul.interfaces.ICrudService;
 import rivera.sanchez.raul.modelodb.Categoria;
+import rivera.sanchez.raul.servicios.validaciones.ValidadorGenerico;
 import rivera.sanchez.raul.servicios.validaciones.ValidarDatosCategoria;
 import rivera.sanchez.raul.view.MenuModificaciones;
 
@@ -20,36 +21,37 @@ public class CategoriaService implements ICrudService<Categoria> {
 
     @Override
     public void baja() {
-        System.out.print("Introduce la ID de la categoría a eliminar: ");
-        int categoriaId = Entrada.leerEntero();
+        int categoriaId;
+        boolean idValida = true;
 
-        if (!ValidarDatosCategoria.validarIdCategoriaBajaModificacion(categoriaId)) {
-            System.out.println("ID inválida. No se puede proceder con la eliminación.");
-            return;
-        }
+        do {
+            System.out.print("Introduce la ID de la categoría a eliminar: ");
+            categoriaId = Entrada.leerEntero();
 
-        if (!ValidarDatosCategoria.existeCategoria(categoriaId)) {
-            System.out.println("No existe una categoría con esa ID.");
-            return;
-        }
+            idValida = ValidarDatosCategoria.validarIdCategoriaBajaModificacion(categoriaId);
+
+        } while (!idValida);
 
         CRUDService.eliminar(Categoria.class, categoriaId);
     }
 
     @Override
     public void modificar() {
-        System.out.print("Introduce la ID de la categoría a modificar: ");
-        int categoriaId = Entrada.leerEntero();
+        int categoriaId;
+        boolean idValida;
 
-        if (!ValidarDatosCategoria.validarIdCategoriaBajaModificacion(categoriaId)) {
-            System.out.println("ID inválida. No se puede proceder con la modificación.");
-            return;
-        }
+        do {
+            System.out.print("Introduce la ID de la categoría a modificar: ");
+            categoriaId = Entrada.leerEntero();
+
+            idValida = ValidarDatosCategoria.validarIdCategoriaBajaModificacion(categoriaId);
+
+        } while (!idValida);
 
         Session session = null;
-        Categoria categoria;
+        Categoria categoria = null;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = CRUDService.getSession();
             categoria = session.get(Categoria.class, categoriaId);
 
             if (categoria == null) {
@@ -66,10 +68,7 @@ public class CategoriaService implements ICrudService<Categoria> {
                 switch (opcion) {
                     case 1 -> categoria.setNombrecat(pedirNombreCategoria());
                     case 2 -> {
-                        session.beginTransaction();
-                        session.update(categoria);
-                        session.getTransaction().commit();
-                        System.out.println("Cambios guardados correctamente.");
+                        CRUDService.actualizar(categoria, "Categoría actualizada correctamente.");
                         salir = true;
                     }
                     case 0 -> {
@@ -109,7 +108,7 @@ public class CategoriaService implements ICrudService<Categoria> {
         do {
             System.out.print("Introduce el nombre de la categoría (máximo 50 caracteres): ");
             nombreCategoria = Entrada.leerTexto();
-            esValido = ValidarDatosCategoria.validarNombreCategoria(nombreCategoria, 50);
+            esValido = ValidadorGenerico.validarNombre(nombreCategoria, 50);
         } while (!esValido);
         return nombreCategoria;
     }

@@ -15,26 +15,28 @@ public class ClienteService implements ICrudService<Cliente> {
 
         cliente.setId(pedirIdCliente());
         cliente.setCedulaRuc(pedirCedulaRuc());
-        cliente.setNombrecia(pedirNombre("nombre de la compañía", 30));
-        cliente.setNombrecontacto(pedirNombre("nombre del contacto", 50));
+        cliente.setNombrecia(PedirDatosGenericos.pedirNombre("nombre de la compañía", 30));
+        cliente.setNombrecontacto(PedirDatosGenericos.pedirNombre("nombre del contacto", 50));
         cliente.setDireccioncli(pedirDireccion());
-        cliente.setFax(pedirFax());
+        cliente.setFax(PedirDatosGenericos.pedirNumeroTelefonoOFax("fax del cliente", 9));
         cliente.setEmail(pedirEmail());
-        cliente.setCelular(pedirTelefonoMovil());
-        cliente.setFijo(pedirFijo());
+        cliente.setCelular(PedirDatosGenericos.pedirNumeroTelefonoOFax("teléfono móvil del cliente", 9));
+        cliente.setFijo(PedirDatosGenericos.pedirNumeroTelefonoOFax("fijo del cliente", 9));
 
         CRUDService.guardar(cliente);
     }
 
     @Override
     public void baja() {
-        System.out.print("Introduce la ID del cliente a eliminar: ");
-        int idCliente = Entrada.leerEntero();
+        int idCliente;
+        boolean idValida;
 
-        if (!ValidarDatosCliente.validarIdClienteBajaModificacion(idCliente)) {
-            System.out.println("ID inválida. No se puede proceder con la eliminación.");
-            return;
-        }
+        do {
+            System.out.print("Introduce la ID del cliente a eliminar: ");
+            idCliente = Entrada.leerEntero();
+
+            idValida = ValidarDatosCliente.validarIdClienteBajaModificacion(idCliente, "eliminacion");
+        } while (!idValida);
 
         if (!ValidarDatosCliente.existeCliente(idCliente)) {
             System.out.println("No existe un cliente con esa ID.");
@@ -46,18 +48,21 @@ public class ClienteService implements ICrudService<Cliente> {
 
     @Override
     public void modificar() {
-        System.out.print("Introduce la ID del cliente a modificar: ");
-        int idCliente = Entrada.leerEntero();
+        int idCliente;
+        boolean idValida;
 
-        if (!ValidarDatosCliente.validarIdClienteBajaModificacion(idCliente)) {
-            System.out.println("ID inválida. No se puede proceder con la modificación.");
-            return;
-        }
+        do {
+            System.out.print("Introduce la ID del cliente a modificar: ");
+            idCliente = Entrada.leerEntero();
+
+            idValida = ValidarDatosCliente.validarIdClienteBajaModificacion(idCliente, "modificación");
+
+        } while (!idValida);
 
         Session session = null;
         Cliente cliente;
         try {
-            session = HibernateUtil.getSessionFactory().openSession();
+            session = CRUDService.getSession();
             cliente = session.get(Cliente.class, idCliente);
 
             if (cliente == null) {
@@ -73,13 +78,13 @@ public class ClienteService implements ICrudService<Cliente> {
 
                 switch (opcion) {
                     case 1 -> cliente.setCedulaRuc(pedirCedulaRuc());
-                    case 2 -> cliente.setNombrecia(pedirNombre("nombre de la compañía", 30));
-                    case 3 -> cliente.setNombrecontacto(pedirNombre("nombre del contacto", 50));
+                    case 2 -> cliente.setNombrecia(PedirDatosGenericos.pedirNombre("nombre de la compañía", 30));
+                    case 3 -> cliente.setNombrecontacto(PedirDatosGenericos.pedirNombre("nombre del contacto", 50));
                     case 4 -> cliente.setDireccioncli(pedirDireccion());
-                    case 5 -> cliente.setFax(pedirFax());
+                    case 5 -> cliente.setFax(PedirDatosGenericos.pedirNumeroTelefonoOFax("fax del cliente", 12));
                     case 6 -> cliente.setEmail(pedirEmail());
-                    case 7 -> cliente.setCelular(pedirTelefonoMovil());
-                    case 8 -> cliente.setFijo(pedirFijo());
+                    case 7 -> cliente.setCelular(PedirDatosGenericos.pedirNumeroTelefonoOFax("teléfono móvil del cliente", 12));
+                    case 8 -> cliente.setFijo(PedirDatosGenericos.pedirNumeroTelefonoOFax("teléfono móvil del cliente", 12));
                     case 9 -> {
                         session.beginTransaction();
                         session.update(cliente);
@@ -131,16 +136,6 @@ public class ClienteService implements ICrudService<Cliente> {
         return cedulaRuc;
     }
 
-    public static String pedirNombre(String campo, int maxLength) {
-        String nombre;
-        boolean esValido;
-        do {
-            System.out.printf("Introduce el %s (máximo %d caracteres): ", campo, maxLength);
-            nombre = Entrada.leerTexto();
-            esValido = ValidarDatosCliente.validarNombre(nombre, maxLength);
-        } while (!esValido);
-        return nombre;
-    }
 
     public static String pedirDireccion() {
         String direccion;
@@ -153,47 +148,20 @@ public class ClienteService implements ICrudService<Cliente> {
         return direccion;
     }
 
-    public static String pedirFax() {
-        String fax;
-        boolean esValido;
-        do {
-            System.out.print("Introduce el fax del cliente (opcional, máximo 12 caracteres): ");
-            fax = Entrada.leerTexto();
-            esValido = ValidarDatosCliente.validarFax(fax);
-        } while (!esValido);
-        return fax;
-    }
-
     public static String pedirEmail() {
         String email;
         boolean esValido;
         do {
-            System.out.print("Introduce el correo electrónico del cliente (opcional): ");
+            System.out.print("Introduce el correo electrónico del cliente (0 para no introducir email): ");
             email = Entrada.leerTexto();
-            esValido = ValidarDatosCliente.emailVaildo(email);
+
+            if(email.equals("0")) {
+                esValido = true;
+                email = null;
+            } else {
+                esValido = ValidarDatosCliente.emailVaildo(email);
+            }
         } while (!esValido);
         return email;
-    }
-
-    public static String pedirTelefonoMovil() {
-        String celular;
-        boolean esValido;
-        do {
-            System.out.print("Introduce el teléfono móvil del cliente (opcional, máximo 12 caracteres): ");
-            celular = Entrada.leerTexto();
-            esValido = ValidarDatosCliente.validarTelefonoMovil(celular);
-        } while (!esValido);
-        return celular;
-    }
-
-    public static String pedirFijo() {
-        String fijo;
-        boolean esValido;
-        do {
-            System.out.print("Introduce el teléfono fijo del cliente (opcional, máximo 12 caracteres): ");
-            fijo = Entrada.leerTexto();
-            esValido = ValidarDatosCliente.validarFijo(fijo);
-        } while (!esValido);
-        return fijo;
     }
 }
